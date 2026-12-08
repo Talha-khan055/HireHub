@@ -17,14 +17,19 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: true,
+      required: false,
+      default: null,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
     },
     role: {
       type: String,
       enum: ["jobseeker", "employer", "admin"],
       default: "jobseeker",
     },
-
     resetPasswordToken: {
       type: String,
       default: null,

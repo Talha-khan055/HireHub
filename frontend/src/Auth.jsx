@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import API from "./api";
+import { GoogleLogin } from "@react-oauth/google";
 
 function Auth({ onSuccess, onBack }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,7 +18,31 @@ function Auth({ onSuccess, onBack }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+const handleGoogleSuccess = async (credentialResponse) => {
+  setError("");
+  setMessage("");
+  setLoading(true);
 
+  try {
+    const response = await API.post("/auth/google", {
+      credential: credentialResponse.credential,
+    });
+
+    const data = response.data;
+
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    onSuccess?.(data.user);
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      "Google login failed. Please try again."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -252,7 +277,23 @@ function Auth({ onSuccess, onBack }) {
                   : "Create Account"}
               </button>
             </form>
+<div style={{ marginTop: "20px", textAlign: "center" }}>
+  <p style={{ color: "#777", marginBottom: "15px" }}>
+    Or continue with
+  </p>
 
+  <div style={{ display: "flex", justifyContent: "center" }}>
+    <GoogleLogin
+      onSuccess={handleGoogleSuccess}
+      onError={() => setError("Google login was unsuccessful.")}
+      theme="outline"
+      size="large"
+      text="continue_with"
+      shape="rectangular"
+      width="320"
+    />
+  </div>
+</div>
             <p style={styles.switchText}>
               {isLogin
                 ? "Don't have an account?"
